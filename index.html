@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>محاضرات الرنين</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --text-color: #202124;
+            --accent-color: #0056b3;
+            --nav-bg: #f8f9fa;
+            --highlight: #e8f0fe;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Roboto', 'Cairo', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            padding-bottom: 90px;
+            min-height: 100vh;
+            overscroll-behavior-y: none;
+        }
+
+        .content-container {
+            padding: 30px 25px;
+            max-width: 800px;
+            margin: 0 auto;
+            direction: ltr; 
+        }
+
+        p {
+            line-height: 2.2;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            text-align: justify;
+            color: #333;
+        }
+
+        .title-text {
+            font-weight: bold;
+            font-size: 1.4rem;
+            color: #000;
+            margin-bottom: 25px;
+            display: block;
+        }
+
+        /* تنسيق الصور */
+        .lecture-image-container {
+            width: 100%;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .lecture-image {
+            max-width: 100%;
+            border-radius: 12px; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1); 
+            border: 1px solid #eee;
+        }
+
+        .clickable {
+            cursor: pointer;
+            border-radius: 6px;
+            padding: 2px 2px;
+            transition: background 0.2s;
+        }
+
+        .clickable:active {
+            background-color: var(--highlight);
+        }
+
+        /* الشريط السفلي */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 70px;
+            background-color: var(--nav-bg);
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            box-shadow: 0 -4px 15px rgba(0,0,0,0.05);
+            z-index: 1000;
+            direction: rtl; 
+        }
+
+        .nav-btn {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 50px;
+            font-family: 'Cairo', sans-serif;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .nav-btn:disabled {
+            background-color: #e0e0e0;
+            color: #999;
+            box-shadow: none;
+        }
+
+        .page-counter {
+            font-family: 'Cairo', sans-serif;
+            font-weight: bold;
+            color: #555;
+            background: #e9ecef;
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-size: 1rem;
+        }
+
+        /* نافذة الترجمة */
+        .sheet-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: flex-end;
+            backdrop-filter: blur(3px);
+        }
+
+        .sheet-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .sheet-content {
+            background: white;
+            width: 100%;
+            max-height: 85vh;
+            border-top-left-radius: 25px;
+            border-top-right-radius: 25px;
+            padding: 25px;
+            transform: translateY(100%);
+            transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+            overflow-y: auto;
+            direction: rtl;
+            box-shadow: 0 -10px 40px rgba(0,0,0,0.2);
+        }
+
+        .sheet-overlay.active .sheet-content {
+            transform: translateY(0);
+        }
+
+        .sheet-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .sheet-title {
+            font-family: 'Cairo', sans-serif;
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: var(--accent-color);
+        }
+
+        .close-btn {
+            background: #f0f0f0;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-size: 20px;
+            color: #555;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .interactive-word {
+            display: inline-block;
+            cursor: pointer;
+            padding: 2px 3px;
+            border-radius: 4px;
+            transition: all 0.2s;
+            margin: 0 1px;
+            border-bottom: 1px dotted #ccc;
+        }
+
+        .interactive-word:hover {
+            background-color: #f0f4f8;
+            border-bottom-color: var(--accent-color);
+        }
+
+        .interactive-word:active, .interactive-word.active {
+            background-color: var(--accent-color);
+            color: white;
+            border-bottom-color: transparent;
+        }
+
+        .text-box {
+            background-color: #f8f9fa;
+            border: 1px solid #e9ecef;
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+        }
+
+        .label {
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-bottom: 8px;
+            display: block;
+            font-weight: bold;
+        }
+
+        .english-text {
+            font-family: 'Roboto', sans-serif;
+            direction: ltr;
+            font-size: 1.2rem;
+            color: #212529;
+            font-weight: 500;
+            line-height: 1.6;
+        }
+
+        .arabic-text {
+            font-family: 'Cairo', sans-serif;
+            font-size: 1.15rem;
+            color: #198754; 
+            line-height: 1.7;
+        }
+
+        .selected-word-box {
+            background-color: #e3f2fd;
+            border: 1px solid #bbdefb;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            display: none;
+            margin-top: 10px;
+            animation: slideUp 0.3s ease;
+        }
+
+        .selected-word-box.show {
+            display: block;
+        }
+
+        .sw-english {
+            font-family: 'Roboto', sans-serif;
+            font-weight: bold;
+            font-size: 1.3rem;
+            color: var(--accent-color);
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .sw-arabic {
+            font-family: 'Cairo', sans-serif;
+            font-size: 1.4rem;
+            color: #333;
+            font-weight: bold;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="content-container" id="contentArea"></div>
+
+    <div class="bottom-nav">
+        <button class="nav-btn" id="nextBtn" onclick="changePage(1)">
+            التالي
+            <span>&#8592;</span>
+        </button>
+        
+        <div class="page-counter" id="pageIndicator">1 / 3</div>
+        
+        <button class="nav-btn" id="prevBtn" onclick="changePage(-1)">
+            <span>&#8594;</span>
+            السابق
+        </button>
+    </div>
+
+    <div class="sheet-overlay" id="sheetOverlay" onclick="closeSheet(event)">
+        <div class="sheet-content">
+            <div class="sheet-header">
+                <span class="sheet-title">الترجمة والتحليل</span>
+                <button class="close-btn" onclick="toggleSheet(false)">&times;</button>
+            </div>
+            <div id="sheetBody"></div>
+        </div>
+    </div>
+
+    <script>
+        // --- القاموس ---
+        const dictionary = {
+            "historical": "تاريخي", "introduction": "مقدمة",
+            "magnetic": "مغناطيسي", "resonance": "رنين", "imaging": "تصوير", "mri": "الرنين المغناطيسي",
+            "is": "هو/يكون", "an": "أداة تنكير", "technique": "تقنية", "used": "تُستخدم",
+            "primarily": "بشكل أساسي", "in": "في", "medical": "طبي", "settings": "بيئات/إعدادات",
+            "to": "لـ/كي", "produce": "إنتاج", "high": "عالي", "quality": "جودة",
+            "images": "صور", "of": "لـ/من", "the": "الـ", "inside": "داخل",
+            "human": "بشري", "body": "جسم", "based": "يعتمد", "on": "على",
+            "principles": "مبادئ", "nuclear": "نووي", "nmr": "الرنين النووي", "a": "أداة تنكير",
+            "spectroscopic": "طيفي", "scientists": "علماء", "obtain": "الحصول على", "microscopic": "دقيق/مجهري",
+            "chemical": "كيميائي", "and": "و", "physical": "فيزيائي", "information": "معلومات",
+            "about": "حول/عن", "molecules": "جزيئات", "was": "كان", "called": "يسمى",
+            "rather": "بدلاً", "than": "من", "because": "بسبب", "negative": "سلبي/سيء",
+            "connotations": "دلالات/سمعة", "associated": "مرتبطة", "with": "مع/بـ", "word": "كلمة",
+            "late": "أواخر", "1970s": "السبعينات", "started": "بدأ", "out": "انطلاقاً",
+            "as": "كـ", "tomographic": "مقطعي", "that": "الذي", "it": "هو/هي",
+            "produced": "أنتج", "image": "صورة", "signal": "إشارة", "thin": "رقيق",
+            "slice": "شريحة", "through": "عبر/من خلال", "has": "قد", "advanced": "تطور",
+            "beyond": "ما بعد", "volume": "حجمي", "this": "هذا", "package": "حزمة/محاضرة",
+            "presents": "يقدم/يعرض", "comprehensive": "شامل", "picture": "صورة", "basic": "أساسي",
+            "before": "قبل", "beginning": "البدء", "study": "دراسة", "science": "علم",
+            "will": "سوف", "be": "يكون", "helpful": "مفيد", "reflect": "يتأمل/يراجع",
+            "brief": "مختصر", "history": "تاريخ", "felix": "فيليكس", "bloch": "بلوخ",
+            "edward": "إدوارد", "purcell": "بورسيل", "both": "كلاهما", "whom": "الذين",
+            "were": "كانوا", "awarded": "مُنحوا", "nobel": "نوبل", "prize": "جائزة",
+            "discovered": "اكتشفوا", "phenomenon": "ظاهرة", "independently": "بشكل مستقل",
+            "period": "فترة", "between": "بين", "developed": "تطور/طُوّر", "analysis": "تحليل",
+            "molecular": "جزيئي", "raymond": "ريموند", "damadian": "داماديان", "showed": "أظهر/بيّن",
+            "relaxation": "استرخاء", "times": "أوقات", "tissues": "أنسجة", "tumors": "أورام",
+            "differed": "اختلفت", "thus": "وبذلك", "motivating": "محفزاً", "consider": "اعتبار/تفكير",
+            "detection": "كشف", "disease": "مرض", "x-ray-based": "معتمد عالأشعة", "computerized": "محتوسب",
+            "tomography": "تصوير مقطعي", "ct": "مفراس", "introduced": "قُدم", "by": "بواسطة",
+            "hounsfield": "هاونسفيلد", "date": "تاريخ", "important": "مهم", "timeline": "خط زمني",
+            "hospitals": "مستشفيات", "willing": "مستعدة", "spend": "إنفاق/صرف", "large": "كبيرة",
+            "amounts": "مبالغ/كميات", "money": "مال/فلوس", "for": "لأجل", "hardware": "أجهزة/عتاد",
+            "first": "أول", "demonstrated": "عُرض/طُبق", "small": "صغير", "test": "اختبار",
+            "tube": "أنبوب", "samples": "عينات", "same": "نفس", "year": "سنة",
+            "paul": "بول", "lauterbur": "لوتيربر", "he": "هو", "back": "خلفي",
+            "projection": "إسقاط", "similar": "مشابه", "richard": "ريتشارد", "ernst": "إرنست",
+            "proposed": "اقترح", "using": "باستخدام", "phase": "طور", "frequency": "تردد",
+            "encoding": "تشفير", "fourier": "فورييه", "transform": "تحويل", "basis": "أساس",
+            "current": "حالي", "few": "قليل", "years": "سنوات", "later": "لاحقاً",
+            "field-focusing": "تركيز المجال", "peter": "بيتر", "mansfield": "مانسفيلد",
+            "echo-planar": "الصدى المستوي", "epi": "EPI", "rates": "معدلات", "video": "فيديو",
+            "edelstein": "إيدلشتاين", "coworkers": "زملاء العمل", "single": "مفرد/واحد", "could": "يمكن",
+            "acquired": "اكتساب/التقاط", "approximately": "تقريباً", "five": "خمسة", "minutes": "دقائق",
+            "reduced": "قُلص/انخفض", "seconds": "ثواني", "without": "بدون", "sacrificing": "تضحية",
+            "too": "جداً", "much": "كثير", "microscope": "مجهر", "allowed": "سمح",
+            "resolution": "دقة/وضوح", "perform": "أداء/إجراء", "real-time": "وقت حقيقي (مباشر)", "movie": "فيلم",
+            "cardiac": "قلبي", "cycle": "دورة", "charles": "تشارلز", "dumoulin": "دومولين",
+            "perfecting": "إتقان/تحسين", "angiography": "تصوير أوعية", "mra": "MRA", "flowing": "جاري/متدفق",
+            "blood": "دم", "use": "استخدام", "contrast": "تباين", "agents": "صبغات/عوامل",
+            "rewarded": "كوفئ", "achievements": "إنجازات", "pulsed": "نبضي", "chemistry": "كيمياء",
+            "functional": "وظيفي", "fmri": "fMRI", "mapping": "رسم خرائط/تخطيط", "various": "مختلفة/متعددة",
+            "regions": "مناطق", "brain": "دماغ", "earlier": "أبكر/قبل", "many": "العديد",
+            "clinicians": "أطباء سريريين", "thought": "اعتقدوا/تفكير", "primary": "أولي/رئيسي", "applications": "تطبيقات",
+            "opened": "فتح", "up": "أعلى", "new": "جديد", "responsible": "مسؤول",
+            "motor": "حركي", "control": "تحكم", "researchers": "باحثين", "state": "ولاية",
+            "university": "جامعة", "stony": "ستوني", "brook": "بروك", "princeton": "برينستون",
+            "hyperpolarized": "مفرط الاستقطاب", "gas": "غاز", "respiration": "تنفس", "studies": "دراسات",
+            "sir": "سيد", "illinois": "إلينوي", "nottingham": "نوتينغهام", "medicine": "طب",
+            "discoveries": "اكتشافات", "concerning": "تتعلق بـ", "clearly": "بوضوح", "young": "شاب/حديث",
+            "growing": "نامي", "why": "لماذا", "when": "عندما", "doesn't": "لا",
+            "see": "يرى", "very": "جداً", "gray": "رمادي", "flat": "مسطح",
+            "overall": "إجمالي/كلي", "poor": "ضعيف/رديء", "order": "أجل", "increase": "زيادة",
+            "can": "يستطيع", "administer": "إعطاء/حقن", "some": "بعض", "sort": "نوع",
+            "medium": "وسط", "such": "مثل", "barium": "باريوم", "or": "أو",
+            "iodine-based": "معتمد عاليود", "media": "وسائط", "manipulating": "تلاعب/تغيير", "parameters": "معاملات/إعدادات",
+            "try": "محاولة", "optimize": "تحسين/ضبط", "further": "أكثر/إضافي", "but": "لكن",
+            "remain": "يبقى", "sub": "دون", "optimal": "مثالي", "scanners": "ماسحات/أجهزة",
+            "lot": "كثير", "more": "أكثر", "helps": "يساعد", "detecting": "كشف",
+            "lesions": "آفات/إصابات", "soft": "رخو", "tissue": "نسيج", "principal": "رئيسي",
+            "advantage": "ميزة", "excellent": "ممتاز", "possible": "ممكن", "detect": "يكشف",
+            "minute": "دقيق جداً", "differences": "اختلافات", "even": "حتى", "so": "كذلك",
+            "sequence": "تسلسل", "certain": "معين/محدد", "pathology": "مرض/علم أمراض", "another": "آخر",
+            "possibility": "إمكانية", "make": "عمل/صنع", "every": "كل", "imaginable": "يمكن تخيله",
+            "plane": "مستوى", "something": "شيء ما", "which": "الذي", "quite": "تماماً/جداً",
+            "impossible": "مستحيل", "reconstruct": "إعادة بناء", "other": "أخرى", "planes": "مستويات",
+            "from": "من", "axially": "محورياً", "data": "بيانات", "set": "مجموعة",
+            "however": "مع ذلك", "spatial": "مكاني", "film": "فيلم", "particularly": "خصوصاً",
+            "useful": "مفيد", "looking": "نظر", "at": "إلى", "bone": "عظم",
+            "structures": "تراكيب", "compared": "مقارنة", "general": "عام", "visualize": "تصوير/رؤية",
+            "whereas": "بينما", "extremely": "للغاية", "lesions": "إصابات"
+        };
+
+        const pages = [
+            {
+                // الصفحة الأولى
+                content: [
+                    {
+                        text: "Historical Introduction",
+                        trans: "مقدمة تاريخية",
+                        isTitle: true
+                    },
+                    {
+                        text: "Magnetic resonance imaging (MRI) is an imaging technique used primarily in medical settings to produce high quality images of the inside of the human body.",
+                        trans: "الرنين المغناطيسي (MRI) هو تقنية تصوير نستخدمها بشكل أساسي بالمجالات الطبية حتى ننتج صور عالية الجودة لداخل جسم الإنسان"
+                    },
+                    {
+                        text: "MRI is based on the principles of nuclear magnetic resonance (NMR), a spectroscopic technique used by scientists to obtain microscopic chemical and physical information about molecules.",
+                        trans: "يعتمد الرنين على مبادئ الرنين المغناطيسي النووي (NMR)، وهاي تقنية طيفية يستخدمها العلماء حتى يحصلون معلومات كيميائية وفيزيائية دقيقة (مجهرية) عن الجزيئات."
+                    },
+                    // --- مثال: طريقة إضافة صورة ---
+                    // ضع الصورة في نفس مجلد ملف HTML واستخدم اسمها هنا
+                    // {
+                    //    type: 'image',
+                    //    src: 'mri_device.jpg' 
+                    // },
+                    {
+                        text: "The technique was called magnetic resonance imaging rather than nuclear magnetic resonance imaging (NMRI) because of the negative connotations associated with the word nuclear in the late 1970's.",
+                        trans: "سموا هاي التقنية 'تصوير بالرنين المغناطيسي' بدل 'تصوير الرنين المغناطيسي النووي (NMRI)'، بسبب السمعة المو زينة (الدلالات السلبية) اللي جانت مرتبطة بكلمة 'نووي' بأواخر السبعينات."
+                    },
+                    {
+                        text: "MRI started out as a tomographic imaging technique, that is it produced an image of the NMR signal in a thin slice through the human body.",
+                        trans: "الرنين بدأ كتقنية تصوير مقطعي، يعني كان يطلع صورة لإشارة الرنين بشريحة رقيقة (مقطع) بجسم الإنسان."
+                    },
+                    {
+                        text: "MRI has advanced beyond a tomographic imaging technique to a volume imaging technique.",
+                        trans: "الرنين تطور وتعدى مرحلة التصوير المقطعي وصار تقنية تصوير حجمي (Volume)."
+                    },
+                    {
+                        text: "This package presents a comprehensive picture of the basic principles of MRI.",
+                        trans: "هاي المحاضرة تقدم صورة شاملة عن المبادئ الأساسية للرنين."
+                    },
+                    {
+                        text: "Before beginning a study of the science of MRI, it will be helpful to reflect on the brief history of MRI.",
+                        trans: "قبل ما نبدأ بدراسة علم الرنين، راح يكون مفيد نلقي نظرة على التاريخ المختصر للرنين"
+                    },
+                    {
+                        text: "Felix Bloch and Edward Purcell, both of whom were awarded the Nobel Prize in 1952, discovered the magnetic resonance phenomenon independently in 1946.",
+                        trans: "فيليكس بلوخ وإدوارد بورسيل، اللي اثنينهم حصلوا على جائزة نوبل بسنة 1952، اكتشفوا ظاهرة الرنين المغناطيسي بشكل مستقل (يعني كل واحد وحده) بسنة 1946"
+                    },
+                    {
+                        text: "In the period between 1950 and 1970, NMR was developed and used for chemical and physical molecular analysis.",
+                        trans: "بالفترة بين سنة 1950 و1970، تطور الـ NMR واستخدموه للتحليل الجزيئي الكيميائي والفيزيائي."
+                    },
+                    {
+                        text: "In 1971 Raymond Damadian showed that the nuclear magnetic relaxation times of tissues and tumors differed, thus motivating scientists to consider magnetic resonance for the detection of disease.",
+                        trans: "بسنة 1971، ريموند داماديان أثبت أن 'أوقات الاسترخاء' المغناطيسي النووي للأنسجة والأورام تختلف عن بعضها، وهالشي شجّع العلماء يفكرون باستخدام الرنين المغناطيسي للكشف عن الأمراض."
+                    },
+                    {
+                        text: "In 1973 the x-ray-based computerized tomography (CT) was introduced by Hounsfield.",
+                        trans: "بسنة 1973، تم تقديم المفراس (CT) اللي يعتمد على الأشعة من قبل هاونسفيلد."
+                    },
+                    {
+                        text: "This date is important to the MRI timeline because it showed hospitals were willing to spend large amounts of money for medical imaging hardware.",
+                        trans: "هذا التاريخ مهم بالنسبة للخط الزمني للرنين، لأن أثبت أن المستشفيات جانت مستعدة تدفع مبالغ ضخمة على أجهزة التصوير الطبي"
+                    },
+                    {
+                        text: "Magnetic resonance imaging was first demonstrated on small test tube samples that same year by Paul Lauterbur.",
+                        trans: "وبنفس ذيج السنة، بول لاوتربر استعرض التصوير بالرنين المغناطيسي لأول مرة على عينات صغيرة بأنابيب اختبار"
+                    },
+                    {
+                        text: "He used a back projection technique similar to that used in CT.",
+                        trans: "واستخدم تقنية 'الإسقاط الخلفي' المشابهة للمستخدمة بالمفراس."
+                    }
+                ]
+            },
+            {
+                // الصفحة الثانية
+                content: [
+                    {
+                        text: "In 1975 Richard Ernst proposed magnetic resonance imaging using phase and frequency encoding, and the Fourier Transform.",
+                        trans: "بسنة 1975، ريتشارد إرنست اقترح التصوير بالرنين المغناطيسي باستخدام 'تشفير الطور والتردد' (Phase and frequency encoding)، و'تحويل فورير' (Fourier Transform)."
+                    },
+                    {
+                        text: "This technique is the basis of current MRI techniques.",
+                        trans: "وهاي التقنية هي الأساس لتقنيات الرنين الحالية."
+                    },
+                    {
+                        text: "A few years later, in 1977, Raymond Damadian demonstrated MRI called field-focusing nuclear magnetic resonance.",
+                        trans: "ورى كم سنة، بسنة 1977، ريموند داماديان استعرض تقنية للرنين سماها 'الرنين المغناطيسي النووي بتركيز المجال' (Field-focusing nuclear magnetic resonance)."
+                    },
+                    {
+                        text: "In this same year, Peter Mansfield developed the echo-planar imaging (EPI) technique.",
+                        trans: "بنفس السنة، بيتر مانسفيلد طور تقنية التصوير الصدى المستوي (EPI)."
+                    },
+                    {
+                        text: "This technique will be developed in later years to produce images at video rates (30 ms / image).",
+                        trans: "وهاي التقنية راح تتطور بالسنوات اللي بعدها حتى تنتج صور بمعدل سرعة الفيديو (30 ملي ثانية للصورة الوحدة)."
+                    },
+                    {
+                        text: "Edelstein and coworkers demonstrated imaging of the body using Ernst's technique in 1980.",
+                        trans: "بسنة 1980، إيدلشتاين وزملائه استعرضوا تصوير الجسم باستخدام تقنية إرنست."
+                    },
+                    {
+                        text: "A single image could be acquired in approximately five minutes by this technique.",
+                        trans: "بهاي التقنية، جان ممكن نحصل على صورة وحدة خلال خمس دقايق تقريباً."
+                    },
+                    {
+                        text: "By 1986, the imaging time was reduced to about five seconds, without sacrificing too much image quality.",
+                        trans: "وبحلول سنة 1986، وقت التصوير قل وصار تقريباً خمس ثواني، بدون ما نضحي هواية بجودة الصورة."
+                    },
+                    {
+                        text: "The same year people were developing the NMR microscope, which allowed approximately 10 μm resolution on approximately one cm samples.",
+                        trans: "بنفس السنة، جانوا يشتغلون على تطوير مجهر الرنين النووي (NMR)، اللي سمح بدقة وضوح تقريباً 10 مايكرومتر لعينات حجمها تقريباً 1 سم."
+                    },
+                    {
+                        text: "In 1987 echo-planar imaging was used to perform real-time movie imaging of a single cardiac cycle.",
+                        trans: "بـ 1987 استخدموا EPI لتصوير فيديو مباشر (Real-time) لدورة قلبية واحدة."
+                    },
+                    {
+                        text: "In this same year Charles Dumoulin was perfecting magnetic resonance angiography (MRA), which allowed imaging of flowing blood without the use of contrast agents.",
+                        trans: "بنفس السنة تشارلز دومولين حسّن تصوير الأوعية (MRA) لتصوير الدم الجاري بدون استخدام صبغة (Contrast)."
+                    },
+                    {
+                        text: "In 1991, Richard Ernst was rewarded for his achievements in pulsed Fourier Transform NMR and MRI with the Nobel Prize in Chemistry.",
+                        trans: "بـ 1991 ريتشارد إرنست أخذ نوبل بالكيمياء على إنجازاته."
+                    },
+                    {
+                        text: "In 1992 functional MRI (fMRI) was developed.",
+                        trans: "بـ 1992 طوروا الرنين الوظيفي (fMRI)."
+                    },
+                    {
+                        text: "This technique allows the mapping of the function of the various regions of the human brain.",
+                        trans: "هاي التقنية تسمح برسم خريطة لوظائف مناطق المختلفة من الدماغ البشري."
+                    },
+                    {
+                        text: "Five years earlier many clinicians thought echo-planar imaging's primary applications were to be in real-time cardiac imaging.",
+                        trans: "قبل خمس سنوات اعتقد هواية من الأطباء أن التطبيقات الأساسية للتصوير بالصدى المستوي او بالتخطيط بالزحم ستكون في التصوير القلبي في الوقت الحقيقي."
+                    },
+                    {
+                        text: "The development of fMRI opened up a new application for EPI in mapping the regions of the brain responsible for thought and motor control.",
+                        trans: "تطوير fMRI فتح باب جديد لـ EPI برسم خرائط التفكير والتحكم الحركي بالدماغ."
+                    },
+                    {
+                        text: "In 1994, researchers at the State University of New York at Stony Brook and Princeton University demonstrated the imaging of hyperpolarized 129Xe gas for respiration studies.",
+                        trans: "بـ 1994، باحثين بجامعة ولاية نيويورك (بمنطقة ستوني بروك) وجامعة برينستون عرضوا تصوير غاز الزينون (129Xe) المفرط الاستقطاب لدراسات التنفس."
+                    }
+                ]
+            },
+            {
+                // الصفحة الثالثة
+                content: [
+                    {
+                        text: "In 2003, Paul C. Lauterbur of the University of Illinois and Sir Peter Mansfield of the University of Nottingham were awarded the Nobel Prize in Medicine for their discoveries concerning magnetic resonance imaging.",
+                        trans: "بـ 2003، بول لوتيربر من جامعة إلينوي والسير بيتر مانسفيلد من جامعة نوتنغهام حصلوا على جائزة نوبل بالطب لاكتشافاتهم اللي تخص الرنين المغناطيسي."
+                    },
+                    {
+                        text: "MRI is clearly a young, but growing science.",
+                        trans: "الرنين المغناطيسي (MRI) هو علم حديث بوضوح، بس ديتطور وينمو بسرعة."
+                    },
+                    {
+                        text: "Why MRI?",
+                        trans: "لماذا الرنين المغناطيسي؟",
+                        isTitle: true
+                    },
+                    {
+                        text: "When using x-rays to image the body one doesn't see very much.",
+                        trans: "من نستخدم الأشعة ما نشوف تفاصيل هواية."
+                    },
+                    {
+                        text: "The image is gray and flat. The overall contrast resolution of an x-ray image is poor.",
+                        trans: "الصورة تكون رصاصية ومسطحة. وبشكل عام، دقة التباين (Contrast resolution) بصورة الأشعة تكون ضعيفة."
+                    },
+                    {
+                        text: "In order to increase the image contrast one can, administer some sort of contrast medium, such as barium or iodine-based contrast media.",
+                        trans: "حتى نزيد تباين الصورة، نكدر ننطي نوع من 'وسط التباين' (صبغة)، مثل الباريوم أو أوساط التباين اللي تعتمد على اليود."
+                    },
+                    {
+                        text: "By manipulating the x-ray parameters kV and mAs one can try to optimize the image contrast further but it will remain sub optimal.",
+                        trans: "من خلال التلاعب بإعدادات الأشعة (الـ kV والـ mAs) نكدر نحاول نحسّن تباين الصورة أكثر، بس النتيجة راح تظل مو مثالية (دون المستوى)."
+                    },
+                    {
+                        text: "With CT scanners one can produce images with a lot more contrast, which helps in detecting lesions in soft tissue.",
+                        trans: "ويا المفراس (CT)، نكدر نطلع صور بتباين أعلى بهواية، وهذا يساعدنا نكشف الإصابات (الآفات) بالأنسجة الرخوة."
+                    },
+                    {
+                        text: "The principal advantage of MRI is its excellent contrast resolution.",
+                        trans: "الميزة الرئيسية للرنين هي دقة التباين الممتازة."
+                    },
+                    {
+                        text: "With MRI it is possible to detect minute contrast differences in (soft) tissue, even more so than with CT images.",
+                        trans: "بالرنين (MRI) نكدر نكشف اختلافات دقيقة جداً بالتباين داخل الأنسجة (الرخوة)، حتى أكثر من صور المفراس (CT)."
+                    },
+                    {
+                        text: "By manipulating the MR parameters one can optimize the pulse sequence for certain pathology.",
+                        trans: "من خلال التلاعب بإعدادات الرنين (MR parameters)، نكدر نضبط 'تسلسل النبضات' (Pulse sequence) حتى يناسب مرض معين."
+                    },
+                    {
+                        text: "Another advantage of MRI is the possibility the make images in every imaginable plane, something, which is quite impossible with x-rays or CT (With CT it is possible to reconstruct other planes from an axially acquired data set).",
+                        trans: "ميزة ثانية للرنين هي إمكانية عمل صور بأي مستوى (Plane) تتخيله، وهالشي يعتبر مستحيل تقريباً ويا الأشعة أو المفراس (بالمفراس ممكن نعيد بناء المستويات الثانية بس من البيانات اللي أخذناها بشكل محوري Axially).."
+                    },
+                
+                    {
+                        text: "However, the spatial resolution of x-ray images is, when using special x-ray film, excellent.",
+                        trans: "لكن، الدقة المكانية (Spatial Resolution) لصور الأشعة تكون ممتازة، من نستخدم أفلام أشعة خاصة."
+                    },
+                    {
+                        text: "This is particularly useful when looking at bone structures.",
+                        trans: "وهذا مفيد بشكل خاص من نريد نشوف تراكيب العظام"
+                    },
+                    {
+                        text: "The spatial resolution of MRI compared to that of x-ray is poor.",
+                        trans: "دقة الرنين المكانية أضعف مقارنةً بالأشعة."
+                    },
+                    {
+                        text: "In general, one can use x-ray and CT to visualize bone structures whereas MRI is extremely useful for detecting soft tissue lesions.",
+                        trans: "بشكل عام، نكدر نستخدم الأشعة والمفراس حتى نشوف تراكيب العظام، بينما الرنين مفيد جداً (للغاية) لكشف الآفات الأنسجة الرخوة."
+                    },
+                    {
+                        text: "Before beginning a study of the science of MRI, it will be helpful to reflect on the brief the hardware of MRI.",
+                        trans: "قبل ما نبدأ بدراسة علم الرنين، راح يكون مفيد نلقي نظرة مختصرة على أجهزة الرنين (Hardware)."
+                    }
+                ]
+            }
+        ];
+
+        let currentIndex = 0;
+
+        function renderPage() {
+            const container = document.getElementById('contentArea');
+            const data = pages[currentIndex];
+            
+            document.getElementById('pageIndicator').innerText = `${currentIndex + 1} / ${pages.length}`;
+            document.getElementById('prevBtn').disabled = currentIndex === 0;
+            document.getElementById('nextBtn').disabled = currentIndex === pages.length - 1;
+
+            let html = '';
+            
+            data.content.forEach((item, idx) => {
+                // الكشف هل العنصر صورة أم نص
+                if (item.type === 'image') {
+                    // إذا كان صورة، نعرضها
+                    html += `
+                        <div class="lecture-image-container">
+                            <img src="${item.src}" alt="Lecture Image" class="lecture-image">
+                        </div>
+                    `;
+                } else {
+                    // إذا كان نصاً، نعرضه كالمعتاد
+                    const cssClass = item.isTitle ? "title-text clickable" : "clickable";
+                    html += `<p class="${cssClass}" onclick="analyzeSentence(${idx})">${item.text}</p>`;
+                }
+            });
+
+            container.innerHTML = html;
+            window.scrollTo(0,0);
+        }
+
+        function analyzeSentence(idx) {
+            const data = pages[currentIndex].content[idx];
+            
+            // إذا ضغط على صورة بالغلط ما نسوي شي
+            if(!data.text) return; 
+            
+            const originalText = data.text;
+            const words = originalText.split(' ');
+            let interactiveText = '';
+
+            words.forEach(word => {
+                const cleanWord = word.replace(/[.,()?!]/g, ''); 
+                interactiveText += `<span class="interactive-word" onclick="showWordMeaning('${cleanWord}', this)">${word}</span> `;
+            });
+
+            const sheetBody = document.getElementById('sheetBody');
+            sheetBody.innerHTML = `
+                <div class="text-box">
+                    <span class="label">اضغط على أي كلمة لمعرفة معناها:</span>
+                    <div class="english-text">${interactiveText}</div>
+                </div>
+
+                <div class="text-box">
+                    <span class="label">الترجمة العراقية:</span>
+                    <div class="arabic-text">${data.trans}</div>
+                </div>
+
+                <div id="selectedWordBox" class="selected-word-box">
+                    <span id="swEnglish" class="sw-english"></span>
+                    <span id="swArabic" class="sw-arabic"></span>
+                </div>
+            `;
+
+            toggleSheet(true);
+        }
+
+        function showWordMeaning(word, element) {
+            document.querySelectorAll('.interactive-word').forEach(el => el.classList.remove('active'));
+            element.classList.add('active');
+
+            const cleanWord = word.toLowerCase();
+            const translation = dictionary[cleanWord] || "---"; 
+            
+            const box = document.getElementById('selectedWordBox');
+            const enSpan = document.getElementById('swEnglish');
+            const arSpan = document.getElementById('swArabic');
+
+            enSpan.innerText = word;
+            arSpan.innerText = translation;
+
+            box.classList.remove('show');
+            void box.offsetWidth; 
+            box.classList.add('show');
+        }
+
+        function toggleSheet(show) {
+            const overlay = document.getElementById('sheetOverlay');
+            if (show) {
+                overlay.classList.add('active');
+            } else {
+                overlay.classList.remove('active');
+            }
+        }
+
+        function closeSheet(e) {
+            if (e.target.id === 'sheetOverlay') {
+                toggleSheet(false);
+            }
+        }
+
+        function changePage(dir) {
+            currentIndex += dir;
+            renderPage();
+        }
+
+        renderPage();
+
+    </script>
+</body>
+</html>
